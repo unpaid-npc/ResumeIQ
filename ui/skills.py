@@ -1,4 +1,4 @@
-"""Skills section: counts, a category chart and a readable skill list."""
+"""Skills section: pastel metric tiles, category chart and readable skill list."""
 
 from html import escape
 
@@ -60,7 +60,10 @@ def build_skills_figure(analysis: SkillsAnalysis) -> go.Figure:
     counts = category_counts(analysis)
     labels = [category_label(c) for c in counts]
     fig = go.Figure()
-    colors = {"demonstrated": COLORS["success"], "mentioned_only": COLORS["warning"]}
+    colors = {
+        "demonstrated": COLORS["petrol"],
+        "mentioned_only": COLORS["ticker_mark"],
+    }
     for status in ("demonstrated", "mentioned_only"):
         fig.add_trace(
             go.Bar(
@@ -69,59 +72,95 @@ def build_skills_figure(analysis: SkillsAnalysis) -> go.Figure:
                 x=[row[status] for row in counts.values()],
                 orientation="h",
                 marker_color=colors[status],
-                hovertemplate="%{y}: %{x} " + STATUS_LABELS[status].lower() + "<extra></extra>",
+                hovertemplate="%{y}: %{x} "
+                + STATUS_LABELS[status].lower()
+                + "<extra></extra>",
             )
         )
     fig.update_layout(barmode="stack")
-    fig.update_xaxes(gridcolor=COLORS["border"], zeroline=False, dtick=1)
-    fig.update_yaxes(autorange="reversed")
+    fig.update_xaxes(
+        gridcolor=COLORS["stone"],
+        zeroline=False,
+        dtick=1,
+        tickfont={"color": COLORS["muted"], "size": 12},
+    )
+    fig.update_yaxes(
+        autorange="reversed",
+        tickfont={"color": COLORS["ink"], "size": 13},
+    )
     _apply_dark_layout(fig, height=max(240, 70 + 48 * len(labels)))
     fig.update_layout(
         showlegend=True,
-        legend={"orientation": "h", "y": 1.15, "x": 0, "traceorder": "normal"},
+        legend={
+            "orientation": "h",
+            "y": 1.18,
+            "x": 0,
+            "traceorder": "normal",
+            "font": {"color": COLORS["ink"], "size": 13},
+        },
     )
     return fig
 
 
 def summary_html(analysis: SkillsAnalysis) -> str:
-    """Card with the four counts."""
+    """Card with the four counts styled as pastel proof tiles."""
     c = skill_counts(analysis)
     stats = (
-        ("Skills found", c["total"]),
-        ("Demonstrated", c["demonstrated"]),
-        ("Mentioned only", c["mentioned_only"]),
-        ("Categories", c["categories"]),
+        ("Skills found", c["total"], "blue"),
+        ("Demonstrated", c["demonstrated"], "teal"),
+        ("Mentioned only", c["mentioned_only"], "sand"),
+        ("Categories", c["categories"], "lavender"),
     )
     boxes = "".join(
-        f'<div class="riq-stat"><b>{count}</b><span>{escape(label)}</span></div>'
-        for label, count in stats
+        f'<div class="riq-stat riq-stat-{tone}">'
+        f"<b>{count}</b><span>{escape(label)}</span></div>"
+        for label, count, tone in stats
     )
     return (
         '<div class="riq-card"><h3>Skills</h3>'
         "<p>Demonstrated means the resume shows the skill in use. Mentioned only "
-        "means it is listed but the resume gives no supporting evidence.</p>"
+        "means it is listed without supporting project or work evidence.</p>"
         f'<div class="riq-stats">{boxes}</div></div>'
     )
 
 
 def skills_list_html(analysis: SkillsAnalysis) -> str:
-    """Card listing every skill with its status and evidence. All text escaped."""
-    rows = []
+    """Horizontal snap-scroll rail of category cards. All text escaped."""
+    groups: dict[str, list] = {}
     for skill in analysis.skills:
-        kind = STATUS_BADGE.get(skill.status, "info")
-        status = STATUS_LABELS.get(skill.status, str(skill.status))
-        evidence = _clean(skill.evidence) or "No evidence given."
-        rows.append(
-            "<li>"
-            f"<b>{escape(_clean(skill.skill))}</b> "
-            f"<span style='color:var(--riq-muted)'>({escape(category_label(skill.category))})</span> "
-            f"{badge_html(status, kind)}<br>"
-            f"<span style='color:var(--riq-muted)'>{escape(evidence)}</span>"
-            "</li>"
+        groups.setdefault(skill.category, []).append(skill)
+    ordered = [c for c in CATEGORY_LABELS if c in groups]
+    ordered += [c for c in groups if c not in ordered]
+    cards = []
+    for cat in ordered:
+        items = []
+        for skill in groups[cat]:
+            demo = skill.status == "demonstrated"
+            pill_cls = "riq-pill-demo" if demo else "riq-pill-mention"
+            status = STATUS_LABELS.get(skill.status, str(skill.status))
+            evidence = _clean(skill.evidence) or "No evidence given."
+            items.append(
+                '<div class="riq-skill-row">'
+                f'<div class="riq-skill-top"><b>{escape(_clean(skill.skill))}</b>'
+                f'<span class="riq-pill {pill_cls}">{escape(status)}</span></div>'
+                f'<div class="riq-skill-ev">{escape(evidence)}</div>'
+                "</div>"
+            )
+        cards.append(
+            '<div class="riq-hs-card riq-skill-card">'
+            f'<div class="riq-hs-kicker">{len(groups[cat]):02d} skills</div>'
+            f'<div class="riq-hs-title">{escape(category_label(cat))}</div>'
+            f'<div class="riq-skill-list">{"".join(items)}</div>'
+            "</div>"
         )
     return (
-        '<div class="riq-card"><h3>Skill details</h3>'
-        f"<ul>{''.join(rows)}</ul></div>"
+        '<div class="riq-card riq-reveal">'
+        '<div class="riq-hs-head"><h3>Skill details</h3>'
+        '<div class="riq-hs-ctrl">'
+        '<button type="button" class="riq-hs-btn" data-dir="-1" aria-label="Previous">&larr;</button>'
+        '<button type="button" class="riq-hs-btn" data-dir="1" aria-label="Next">&rarr;</button>'
+        "</div></div>"
+        f'<div class="riq-hscroll">{"".join(cards)}</div></div>'
     )
 
 
@@ -131,7 +170,14 @@ def render_skills(analysis: SkillsAnalysis) -> None:
         st.info("No skills were identified in this analysis.")
         return
     st.markdown(summary_html(analysis), unsafe_allow_html=True)
-    st.plotly_chart(
-        build_skills_figure(analysis), width="stretch", config={"displayModeBar": False}
-    )
+    with st.container(key="riq_chart_skills"):
+        st.markdown(
+            '<div class="riq-chart-caption">Skills by category and evidence status</div>',
+            unsafe_allow_html=True,
+        )
+        st.plotly_chart(
+            build_skills_figure(analysis),
+            width="stretch",
+            config={"displayModeBar": False, "scrollZoom": False},
+        )
     st.markdown(skills_list_html(analysis), unsafe_allow_html=True)

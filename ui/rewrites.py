@@ -1,4 +1,4 @@
-"""Before/after bullet rewrites and detailed evaluation findings."""
+"""Two-column before/after bullet rewrites and detailed evaluation findings."""
 
 from html import escape
 
@@ -26,28 +26,40 @@ def _clean(text: str | None) -> str:
 
 
 def rewrites_html(rewrites: list[BulletRewrite]) -> str:
-    """One card with a before/after pair per rewrite. All text escaped."""
+    """One card with 2-column before/after panels per rewrite. All text escaped."""
     items = []
-    for rw in rewrites:
+    total = len(rewrites)
+    for pos, rw in enumerate(rewrites, start=1):
         note = _clean(rw.note)
         note_html = (
-            f"<div style='color:var(--riq-muted);margin-top:0.4rem'>Why: {escape(note)}</div>"
-            if note
-            else ""
+            f'<div class="riq-rw-note">Why: {escape(note)}</div>' if note else ""
         )
         items.append(
-            "<div style='margin-bottom:1.2rem'>"
-            "<div style='color:var(--riq-muted);font-size:0.8rem'>BEFORE</div>"
-            f"<div style='margin-bottom:0.6rem'>{escape(_clean(rw.original))}</div>"
-            "<div style='color:var(--riq-success);font-size:0.8rem'>AFTER</div>"
-            "<div style='border-left:3px solid var(--riq-success);padding-left:0.7rem'>"
-            f"{escape(_clean(rw.improved))}</div>"
-            f"{note_html}</div>"
+            '<div class="riq-hs-card riq-rewrite-item">'
+            f'<div class="riq-hs-kicker">{pos:02d} / {total:02d}</div>'
+            '<div class="riq-rewrite-grid">'
+            '<div class="riq-rewrite-before">'
+            '<div class="riq-rw-tag">BEFORE</div>'
+            f'<div class="riq-rw-text">{escape(_clean(rw.original))}</div>'
+            "</div>"
+            '<div class="riq-rw-arrow" aria-hidden="true">&darr;</div>'
+            '<div class="riq-rewrite-after">'
+            '<div class="riq-rw-tag riq-rw-tag-after">AFTER</div>'
+            f'<div class="riq-rw-text">{escape(_clean(rw.improved))}</div>'
+            "</div>"
+            "</div>"
+            f"{note_html}"
+            "</div>"
         )
     return (
-        '<div class="riq-card"><h3>Bullet rewrites</h3>'
-        f"<p style='margin-bottom:1rem'>{escape(FAITHFULNESS_NOTE)}</p>"
-        f"{''.join(items)}</div>"
+        '<div class="riq-card riq-reveal">'
+        '<div class="riq-hs-head"><h3>Bullet rewrites</h3>'
+        '<div class="riq-hs-ctrl">'
+        '<button type="button" class="riq-hs-btn" data-dir="-1" aria-label="Previous">&larr;</button>'
+        '<button type="button" class="riq-hs-btn" data-dir="1" aria-label="Next">&rarr;</button>'
+        "</div></div>"
+        f"<p style='margin-bottom:1.25rem'>{escape(FAITHFULNESS_NOTE)}</p>"
+        f'<div class="riq-hscroll riq-rw-track">{"".join(items)}</div></div>'
     )
 
 

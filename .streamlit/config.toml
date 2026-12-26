@@ -1,10 +1,22 @@
 [theme]
-base = "dark"
-primaryColor = "#8AB4F8"
-backgroundColor = "#161616"
-secondaryBackgroundColor = "#202020"
-textColor = "#E8EAED"
-font = "sans serif"
+base = "light"
+primaryColor = "#000000"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5ece5"
+textColor = "#000000"
+borderColor = "#e2e2e2"
+baseRadius = "16px"
+buttonRadius = "full"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+baseFontSize = 16
+baseFontWeight = 400
+headingFontWeights = [500, 500, 500, 500, 500, 500]
+linkUnderline = false
+showWidgetBorder = true
+showSidebarBorder = false
+paddingTop = "0rem"
+paddingBottom = "3rem"
 
 [server]
 maxUploadSize = 5

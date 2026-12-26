@@ -61,7 +61,7 @@ def report_to_markdown(report: FinalReport) -> str:
         out += _bullets(report.job_match.experience_to_emphasize)
         out += ["", "### Skills to develop", ""]
         out += _bullets(report.job_match.skills_to_develop)
-        out.append("")
+        out += [""]
 
     out += ["## Recommendations", ""] + _bullets(report.recommendations) + [""]
     out += ["## Next steps", ""] + _bullets(report.next_steps) + [""]
@@ -103,24 +103,28 @@ def report_to_markdown(report: FinalReport) -> str:
 
 
 def render_downloads(report: FinalReport) -> None:
-    """Draw the two download buttons."""
-    st.markdown("### Download")
-    st.caption(
-        "The files contain content from your resume. They are saved only where "
-        "you choose on your own computer."
-    )
-    left, right = st.columns(2)
-    with left:
-        st.download_button(
-            "Download report (Markdown)",
-            data=report_to_markdown(report),
-            file_name=MARKDOWN_NAME,
-            mime="text/markdown",
+    """Draw the Warm Cream closing export card with compact pill downloads."""
+    with st.container(key="riq_downloads_card"):
+        st.markdown(
+            '<div class="riq-dl-head">'
+            "<h3>Export this report</h3>"
+            "<p>Files include content from your resume and are saved only where "
+            "you choose on your computer. Nothing is stored on the server.</p>"
+            "</div>",
+            unsafe_allow_html=True,
         )
-    with right:
-        st.download_button(
-            "Download data (JSON)",
-            data=report_to_json(report),
-            file_name=JSON_NAME,
-            mime="application/json",
-        )
+        with st.container(horizontal=True, gap="medium"):
+            st.download_button(
+                "Download report (Markdown)",
+                data=report_to_markdown(report),
+                file_name=MARKDOWN_NAME,
+                mime="text/markdown",
+                key="dl_markdown",
+            )
+            st.download_button(
+                "Download data (JSON)",
+                data=report_to_json(report),
+                file_name=JSON_NAME,
+                mime="application/json",
+                key="dl_json",
+            )

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4e453b"/>
+      <stop offset="28%" stop-color="#7c6c59"/>
+      <stop offset="52%" stop-color="#b49a7e"/>
+      <stop offset="72%" stop-color="#d2b494"/>
+      <stop offset="100%" stop-color="#8b5e42"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="72%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#e7d3bf" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#c39a74" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#4e453b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="farRidge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9e7d62"/>
+      <stop offset="100%" stop-color="#74513d"/>
+    </linearGradient>
+    <linearGradient id="midCanyon" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#7a4c35"/>
+      <stop offset="45%" stop-color="#9a6445"/>
+      <stop offset="100%" stop-color="#5d3625"/>
+    </linearGradient>
+    <linearGradient id="midLit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c89166" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#9d6442" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#593323"/>
+    </linearGradient>
+    <linearGradient id="fgRock" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3a2118"/>
+      <stop offset="38%" stop-color="#4c312b"/>
+      <stop offset="72%" stop-color="#6b422f"/>
+      <stop offset="100%" stop-color="#2c1912"/>
+    </linearGradient>
+    <linearGradient id="fgSlope" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#875439"/>
+      <stop offset="50%" stop-color="#513123"/>
+      <stop offset="100%" stop-color="#291711"/>
+    </linearGradient>
+    <linearGradient id="leftVignette" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1a120d" stop-opacity="0.58"/>
+      <stop offset="52%" stop-color="#1a120d" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#1a120d" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+      <feComponentTransfer in="mono" result="soft">
+        <feFuncA type="linear" slope="0.065"/>
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="soft" mode="overlay"/>
+    </filter>
+    <filter id="softBlur">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+  </defs>
+
+  <g>
+    <!-- Sky and warm desert haze -->
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <rect width="1600" height="900" fill="url(#haze)"/>
+
+    <!-- Distant hazy mountain range -->
+    <path d="M0,455 L110,432 L225,442 L345,408 L465,425 L595,382 L735,402 L875,356 L1020,378 L1165,338 L1295,365 L1430,328 L1600,355 L1600,900 L0,900 Z"
+          fill="url(#farRidge)" opacity="0.78" filter="url(#softBlur)"/>
+
+    <!-- Secondary mesa silhouettes -->
+    <path d="M0,510 L95,480 L215,492 L320,456 L450,470 L570,438 L715,460 L820,422 L960,446 L1120,404 L1265,422 L1410,392 L1600,418 L1600,900 L0,900 Z"
+          fill="#8f6347" opacity="0.86"/>
+
+    <!-- Warm ochre sunlit valley basin -->
+    <path d="M0,575 Q260,520 560,555 T1180,505 T1600,535 L1600,900 L0,900 Z"
+          fill="url(#midLit)"/>
+
+    <!-- Carved sandstone canyon ridges (right lit face) -->
+    <path d="M640,565 L780,508 L925,532 L1065,468 L1220,492 L1360,440 L1495,468 L1600,446 L1600,900 L540,900 Z"
+          fill="url(#midCanyon)"/>
+
+    <!-- Eroded sedimentary strata lines -->
+    <path d="M690,585 Q920,540 1160,572 T1600,535" stroke="#d5a37a" stroke-width="2" fill="none" opacity="0.34"/>
+    <path d="M520,635 Q840,590 1120,618 T1600,592" stroke="#c98e62" stroke-width="2.5" fill="none" opacity="0.28"/>
+    <path d="M180,620 Q460,575 740,602 T1240,645" stroke="#d7a87d" stroke-width="1.8" fill="none" opacity="0.26"/>
+
+    <!-- Mid-left shaded plateau -->
+    <path d="M0,538 L145,512 L285,542 L430,520 L565,568 L715,552 L845,606 L1010,642 L0,760 Z"
+          fill="#5c3827" opacity="0.92"/>
+
+    <!-- Sweeping sunlit foreground dune/ridge right -->
+    <path d="M520,760 Q790,645 1070,635 T1600,588 L1600,900 L420,900 Z"
+          fill="url(#fgSlope)"/>
+
+    <!-- Ridge highlight rim -->
+    <path d="M560,742 Q815,638 1090,628 T1600,586"
+          stroke="#d6a57d" stroke-width="3" fill="none" opacity="0.45"/>
+
+    <!-- Rugged dark foreground rock ridge across lower third -->
+    <path d="M0,645 L110,622 L235,650 L365,616 L510,668 L675,654 L835,708 L1020,735 L1215,722 L1410,758 L1600,742 L1600,900 L0,900 Z"
+          fill="url(#fgRock)"/>
+
+    <!-- Angular rock facets & mineral texture accents -->
+    <polygon points="110,622 235,650 185,738 40,742" fill="#633c2a" opacity="0.52"/>
+    <polygon points="365,616 510,668 420,762 290,715" fill="#704430" opacity="0.46"/>
+    <polygon points="675,654 835,708 720,810 565,745" fill="#5e3927" opacity="0.5"/>
+    <polygon points="1215,722 1410,758 1340,860 1120,820" fill="#5c3828" opacity="0.42"/>
+    <path d="M0,785 Q320,722 650,768 T1290,790 T1600,760 L1600,900 L0,900 Z"
+          fill="#261610" opacity="0.62"/>
+
+    <!-- Subtle atmospheric texture overlay -->
+    <rect width="1600" height="900" filter="url(#grain)" opacity="0.16" fill="#5e4635"/>
+    <!-- Left-side atmospheric veil for crisp white typography -->
+    <rect width="1600" height="900" fill="url(#leftVignette)"/>
+  </g>
+</svg>

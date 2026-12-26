@@ -1,4 +1,4 @@
-"""Score numbers and dark-styled Plotly figures for the quality scores.
+"""Score helpers and light-editorial Plotly figures for quality scores.
 
 No Streamlit code here, so everything can be tested on its own.
 """
@@ -21,12 +21,16 @@ SCORE_LABELS = {
 }
 
 MAX_SCORE = 10
+
+# Shared Plotly config: no toolbar, no scroll zoom, so clicks never zoom.
+CHART_CONFIG = {"displayModeBar": False, "scrollZoom": False}
+# Editorial petrol/mineral palette — no red/yellow/green traffic-light bars.
 LEVEL_COLORS = {
-    "high": COLORS["success"],
-    "mid": COLORS["warning"],
-    "low": COLORS["error"],
+    "high": COLORS["petrol"],       # #0b252a Deep Petrol
+    "mid": COLORS["ticker_mark"],   # #406e7a Ticker Blue
+    "low": "#b7aba8",               # Muted warm mineral stone
 }
-LEVEL_BADGE = {"high": "success", "mid": "warning", "low": "error"}
+LEVEL_BADGE = {"high": "success", "mid": "info", "low": "warning"}
 
 
 def score_items(scores: QualityScores) -> list[tuple[str, int]]:
@@ -57,19 +61,38 @@ def _wrap_label(label: str) -> str:
 
 
 def _apply_dark_layout(fig: go.Figure, height: int) -> go.Figure:
+    """Apply the light-editorial transparent layout to a Plotly figure.
+
+    Function name is preserved for backward compatibility with existing imports
+    and callers (`skills.py`, `jobmatch.py`).
+    """
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font={"color": COLORS["text"], "family": FONT_STACK, "size": 13},
-        margin={"l": 10, "r": 30, "t": 30, "b": 10},
+        font={"color": COLORS["ink"], "family": FONT_STACK, "size": 13},
+        margin={"l": 10, "r": 30, "t": 28, "b": 16},
         height=height,
         showlegend=False,
+        dragmode=False,
+        hovermode="closest",
+        bargap=0.34,
+        transition={"duration": 400, "easing": "cubic-in-out"},
+        hoverlabel={
+            "bgcolor": COLORS["petrol"],
+            "bordercolor": COLORS["ticker_mark"],
+            "font": {"color": "#ffffff", "family": FONT_STACK, "size": 13},
+            "align": "left",
+        },
     )
+
     return fig
 
 
+_apply_editorial_layout = _apply_dark_layout
+
+
 def build_bar_figure(scores: QualityScores) -> go.Figure:
-    """Horizontal bars, one per score, colored by level."""
+    """Horizontal bars, one per score, styled in Deep Petrol and mineral tones."""
     items = score_items(scores)
     labels = [label for label, _ in items]
     values = [value for _, value in items]
@@ -80,19 +103,26 @@ def build_bar_figure(scores: QualityScores) -> go.Figure:
             orientation="h",
             text=values,
             textposition="outside",
+            textfont={"color": COLORS["ink"], "family": FONT_STACK, "size": 13},
             marker_color=[LEVEL_COLORS[score_level(v)] for v in values],
             hovertemplate="%{y}: %{x}/10<extra></extra>",
         )
     )
     fig.update_xaxes(
-        range=[0, MAX_SCORE + 1], gridcolor=COLORS["border"], zeroline=False
+        range=[0, MAX_SCORE + 1.2],
+        gridcolor=COLORS["stone"],
+        zeroline=False,
+        tickfont={"color": COLORS["muted"], "size": 12},
     )
-    fig.update_yaxes(autorange="reversed")
+    fig.update_yaxes(
+        autorange="reversed",
+        tickfont={"color": COLORS["ink"], "size": 13},
+    )
     return _apply_dark_layout(fig, height=360)
 
 
 def build_radar_figure(scores: QualityScores) -> go.Figure:
-    """Radar (spider) chart of the eight scores."""
+    """Radar (spider) chart of the eight scores in Deep Petrol."""
     items = score_items(scores)
     labels = [_wrap_label(label) for label, _ in items]
     values = [value for _, value in items]
@@ -102,8 +132,8 @@ def build_radar_figure(scores: QualityScores) -> go.Figure:
             r=values + values[:1],
             theta=labels + labels[:1],
             fill="toself",
-            line={"color": COLORS["primary"], "width": 2},
-            fillcolor="rgba(138,180,248,0.25)",
+            line={"color": COLORS["petrol"], "width": 2.2},
+            fillcolor="rgba(11,37,42,0.14)",
             hovertemplate="%{theta}: %{r}/10<extra></extra>",
         )
     )
@@ -112,14 +142,18 @@ def build_radar_figure(scores: QualityScores) -> go.Figure:
             "bgcolor": "rgba(0,0,0,0)",
             "radialaxis": {
                 "range": [0, MAX_SCORE],
-                "gridcolor": COLORS["border"],
-                "linecolor": COLORS["border"],
-                "tickfont": {"color": COLORS["muted"]},
+                "gridcolor": COLORS["stone"],
+                "linecolor": COLORS["stone"],
+                "tickfont": {"color": COLORS["muted"], "size": 11},
             },
-            "angularaxis": {"gridcolor": COLORS["border"], "linecolor": COLORS["border"]},
+            "angularaxis": {
+                "gridcolor": COLORS["stone"],
+                "linecolor": COLORS["stone"],
+                "tickfont": {"color": COLORS["ink"], "size": 12},
+            },
         }
     )
     _apply_dark_layout(fig, height=380)
-    # Wider side margins so long labels are not cut off.
-    fig.update_layout(margin={"l": 90, "r": 90, "t": 30, "b": 30})
+    # Wider side margins so long labels are never clipped.
+    fig.update_layout(margin={"l": 95, "r": 95, "t": 35, "b": 35})
     return fig

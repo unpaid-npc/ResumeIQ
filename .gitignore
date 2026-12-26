@@ -21,3 +21,9 @@ reports/
 *.docx
 # CrewAI local storage
 .crewai/
+
+# Local design specs and raw screen recordings
+docs/DESIGN.md
+docs/screenshots/vid/*.mp4
+docs/screenshot/vid/*.mp4
+
